@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WEATHER STATION // MONITORING SYSTEM</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --yellow: #fcee0a;
+      --cyan: #00f0ff;
+      --pink: #ff0055;
+      --dark: #080a0f;
+      --panel-bg: rgba(13, 17, 23, 0.9);
+      --border-neon: rgba(0, 240, 255, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--dark);
+      color: var(--cyan);
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.05) 0%, transparent 70%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 25px 25px, 25px 25px;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    .header {
+      border-bottom: 2px solid var(--yellow);
+      padding-bottom: 12px;
+      margin-bottom: 25px;
+    }
+
+    .header h1 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--yellow);
+      font-size: 2rem;
+      margin: 0;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px rgba(252, 238, 10, 0.3);
+    }
+
+    .header .subtitle {
+      font-size: 0.85rem;
+      color: #8b949e;
+      letter-spacing: 1px;
+      margin-top: 5px;
+    }
+
+    /* SEARCH BOX */
+    .search-box {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    input {
+      flex: 1;
+      background: rgba(1, 4, 9, 0.8);
+      border: 1px solid var(--border-neon);
+      color: #fff;
+      padding: 14px 18px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      border-color: var(--yellow);
+      box-shadow: 0 0 10px rgba(252, 238, 10, 0.3);
+    }
+
+    button {
+      background: var(--yellow);
+      color: #000;
+      border: none;
+      padding: 14px 28px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+      letter-spacing: 1px;
+    }
+
+    button:hover {
+      background: var(--cyan);
+      color: #000;
+      box-shadow: 0 0 15px var(--cyan);
+    }
+
+    /* CARD CHÍNH */
+    .cyber-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-neon);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      padding: 25px;
+      margin-bottom: 25px;
+      position: relative;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .cyber-card::before {
+      content: "DATA_NODE";
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: var(--pink);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      padding: 3px 8px;
+      font-weight: bold;
+    }
+
+    .weather-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .main-visual {
+      text-align: center;
+      border-right: 1px solid var(--border-neon);
+      padding-right: 20px;
+    }
+
+    .weather-icon-wrap img {
+      width: 100px;
+      height: 100px;
+      filter: drop-shadow(0 0 10px var(--cyan));
+    }
+
+    .temp-big {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+      margin: 10px 0;
+    }
+
+    .desc-tag {
+      display: inline-block;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* THANH THÔNG SỐ */
+    .metrics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .metric-item {
+      background: rgba(1, 4, 9, 0.5);
+      padding: 10px 15px;
+      border-left: 3px solid var(--cyan);
+    }
+
+    .metric-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #8b949e;
+    }
+
+    .metric-label span:last-child {
+      color: var(--yellow);
+      font-weight: bold;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--yellow));
+      transition: width 0.8s ease-in-out;
+    }
+
+    /* KHU VỰC CẢNH BÁO / ĐÁNH GIÁ */
+    .mood-box {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(252, 238, 10, 0.05);
+      border: 1px solid rgba(252, 238, 10, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .mood-emoji {
+      font-size: 2rem;
+    }
+
+    .mood-text {
+      font-size: 0.95rem;
+      color: #c9d1d9;
+    }
+
+    .mood-text strong {
+      color: var(--yellow);
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      margin-bottom: 3px;
+    }
+
+    /* BÁO CÁO */
+    .report-box {
+      border-color: var(--yellow);
+    }
+
+    .report-box h3 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--yellow);
+      margin-top: 0;
+      letter-spacing: 1px;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .report-card {
+      background: rgba(1, 4, 9, 0.6);
+      border: 1px solid var(--border-neon);
+      padding: 12px;
+    }
+
+    .report-card small {
+      color: #8b949e;
+      display: block;
+      font-size: 0.75rem;
+      margin-bottom: 4px;
+    }
+
+    .report-card span {
+      font-family: 'Orbitron', sans-serif;
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .weather-grid { grid-template-columns: 1fr; }
+      .main-visual { border-right: none; border-bottom: 1px solid var(--border-neon); padding-bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>[WEATHER MONITORING SYSTEM]</h1>
+      <div class="subtitle">Nguyễn Đức Anh TH29.16 2823231176</div>
+    </div>
+
+    <!-- TÌM KIẾM -->
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="Nhập tên thành phố (VD: Hanoi, Tokyo, London)...">
+      <button onclick="getWeather()">TRA CỨU</button>
+    </div>
+
+    <!-- KHUNG THỜI TIẾT -->
+    <div id="weatherDisplay" class="cyber-card" style="display:none;">
+      <h2 id="cityName" style="font-family:'Orbitron'; color:var(--yellow); margin-top:0; letter-spacing:1px;"></h2>
+      
+      <div class="weather-grid">
+        <div class="main-visual">
+          <div class="weather-icon-wrap">
+            <img id="weatherIcon" src="" alt="Weather Icon">
+          </div>
+          <div class="temp-big"><span id="temp">--</span>°C</div>
+          <div id="desc" class="desc-tag">ĐANG TẢI...</div>
+        </div>
+
+        <div class="metrics-list">
+          <div class="metric-item">
+            <div class="metric-label">
+              <span>ĐỘ ẨM KHÔNG KHÍ</span>
+              <span id="humidityVal">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div id="humidityBar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-label">
+              <span>TỐC ĐỘ GIÓ</span>
+              <span id="windVal">0 m/s</span>
+            </div>
+            <div class="progress-bar">
+              <div id="windBar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-label">
+              <span>MỨC ĐỘ NHIỆT</span>
+              <span id="tempRisk">BÌNH THƯỜNG</span>
+            </div>
+            <div class="progress-bar">
+              <div id="tempRiskBar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ĐÁNH GIÁ THỜI TIẾT CHUẨN KỸ THUẬT -->
+      <div class="mood-box">
+        <div id="moodEmoji" class="mood-emoji">🌤️</div>
+        <div class="mood-text">
+          <strong id="moodTitle">Đang phân tích thời tiết...</strong>
+          <span id="moodDesc">Hệ thống đang tổng hợp chỉ số khí hậu.</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; text-align: right;">
+        <button onclick="generateReport()" style="background: var(--cyan);">XUẤT BÁO CÁO LỊCH SỬ</button>
+      </div>
+    </div>
+
+    <!-- KHUNG BÁO CÁO -->
+    <div id="reportDisplay" class="cyber-card report-box" style="display:none;">
+      <h3>// BÁO CÁO PHÂN TÍCH TỔNG HỢP (DATABASE)</h3>
+      <div id="reportContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_KEY = "bad34c659626d0e870654e8fe2c51219";
+
+    async function getWeather() {
+      const city = document.getElementById('cityInput').value.trim();
+      if (!city) return;
+
+      try {
+        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&lang=vi&appid=${API_KEY}`);
+        const data = await res.json();
+
+        if (data.cod !== 200) return alert("Không tìm thấy dữ liệu cho thành phố này!");
+
+        // 1. Cập nhật dữ liệu
+        document.getElementById('cityName').innerText = `${data.name.toUpperCase()} [${data.sys.country}]`;
+        document.getElementById('temp').innerText = Math.round(data.main.temp);
+        document.getElementById('humidityVal').innerText = `${data.main.humidity}%`;
+        document.getElementById('windVal').innerText = `${data.wind.speed} m/s`;
+        document.getElementById('desc').innerText = data.weather[0].description.toUpperCase();
+
+        // 2. Icon thời tiết
+        const iconCode = data.weather[0].icon;
+        document.getElementById('weatherIcon').src = `https://openweathermap.org/img/wn/${iconCode}@4x.png`;
+
+        // 3. Tiến trình chỉ số
+        document.getElementById('humidityBar').style.width = `${data.main.humidity}%`;
+        
+        const windPercent = Math.min((data.wind.speed / 25) * 100, 100);
+        document.getElementById('windBar').style.width = `${windPercent}%`;
+
+        const tempTemp = data.main.temp;
+        const tempPercent = Math.min(Math.max(((tempTemp + 10) / 55) * 100, 5), 100);
+        document.getElementById('tempRiskBar').style.width = `${tempPercent}%`;
+
+        // 4. Đánh giá trạng thái thời tiết chuẩn kỹ thuật
+        updateWeatherAssessment(tempTemp, data.main.humidity, data.weather[0].main);
+
+        document.getElementById('weatherDisplay').style.display = 'block';
+
+       // Đổi từ: await fetch('/api/weather', {
+// Thành:
+await fetch('http://localhost:3000/api/weather', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    city: data.name,
+    temp: data.main.temp,
+    humidity: data.main.humidity,
+    description: data.weather[0].description,
+    wind_speed: data.wind.speed
+  })
+});
+
+      } catch (err) {
+        console.error("Lỗi hệ thống:", err);
+      }
+    }
+
+    function updateWeatherAssessment(temp, humidity, weatherMain) {
+      const emojiEl = document.getElementById('moodEmoji');
+      const titleEl = document.getElementById('moodTitle');
+      const descEl = document.getElementById('moodDesc');
+      const riskEl = document.getElementById('tempRisk');
+
+      if (temp > 35) {
+        emojiEl.innerText = "☀️";
+        titleEl.innerText = "CẢNH BÁO: NẮNG NÓNG GAY GẮT";
+        descEl.innerText = "Nhiệt độ môi trường ở mức cao. Cần hạn chế hoạt động ngoài trời vào giữa trưa.";
+        riskEl.innerText = "CAO (HIGH)";
+        riskEl.style.color = "var(--pink)";
+      } else if (weatherMain.includes("Rain") || humidity > 85) {
+        emojiEl.innerText = "🌧️";
+        titleEl.innerText = "ĐỘ ẨM CAO / CÓ MƯA";
+        descEl.innerText = "Độ ẩm không khí cao, có khả năng gây mưa rào. Nên mang theo ô/áo mưa khi ra ngoài.";
+        riskEl.innerText = "ĐỘ ẨM TĂNG";
+        riskEl.style.color = "var(--cyan)";
+      } else if (temp < 16) {
+        emojiEl.innerText = "❄️";
+        titleEl.innerText = "THỜI TIẾT RẤT LẠNH";
+        descEl.innerText = "Nhiệt độ xuống thấp. Cần chú ý giữ ấm cơ thể khi di chuyển ngoài trời.";
+        riskEl.innerText = "NHIỆT ĐỘ THẤP";
+        riskEl.style.color = "var(--cyan)";
+      } else {
+        emojiEl.innerText = "🌤️";
+        titleEl.innerText = "THỜI TIẾT MÁT MẺ / LÝ TƯỞNG";
+        descEl.innerText = "Các chỉ số nhiệt độ và độ ẩm ở mức cân bằng, thuận lợi cho các hoạt động ngoài trời.";
+        riskEl.innerText = "BÌNH THƯỜNG";
+        riskEl.style.color = "var(--yellow)";
+      }
+    }
+
+    async function generateReport() {
+      const cityNameRaw = document.getElementById('cityName').innerText;
+      const city = cityNameRaw.split('[')[0].trim();
+
+      const res = await fetch(`http://localhost:3000/api/report?city=${encodeURIComponent(city)}`);
+      const data = await res.json();
+
+      if (data.message === 'NO_DATA_FOUND') {
+        alert("Chưa có đủ lịch sử dữ liệu trong cơ sở dữ liệu để tạo báo cáo!");
+        return;
+      }
+
+      const html = `
+        <div class="report-grid">
+          <div class="report-card">
+            <small>THÀNH PHỐ</small>
+            <span>${data.city}</span>
+          </div>
+          <div class="report-card">
+            <small>SỐ BẢN GHI ĐÃ QUÉT</small>
+            <span>${data.totalRecords} BẢN GHI</span>
+          </div>
+          <div class="report-card">
+            <small>NHIỆT ĐỘ TRUNG BÌNH</small>
+            <span style="color:var(--yellow);">${data.avgTemp}</span>
+          </div>
+          <div class="report-card">
+            <small>ĐỘ ẨM TRUNG BÌNH</small>
+            <span style="color:var(--cyan);">${data.avgHumidity}</span>
+          </div>
+        </div>
+        <div style="background:rgba(1, 4, 9, 0.8); padding:15px; border-left:3px solid var(--yellow);">
+          <small style="color:var(--yellow); font-family:'Orbitron'; font-weight:bold;">ĐÁNH GIÁ TỔNG QUAN TỪ DATABASE:</small>
+          <div style="color:#fff; font-size:1rem; margin-top:5px;">${data.assessment}</div>
+        </div>
+      `;
+
+      document.getElementById('reportContent').innerHTML = html;
+      document.getElementById('reportDisplay').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
